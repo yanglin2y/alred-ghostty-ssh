@@ -8,6 +8,19 @@
 	<string>Tools</string>
 	<key>connections</key>
 	<dict>
+		<key>A1B2C3D4-0000-4000-8000-000000000000</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>A1B2C3D4-1111-4000-8000-000000000001</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
 		<key>A1B2C3D4-1111-4000-8000-000000000001</key>
 		<array>
 			<dict>
@@ -32,6 +45,31 @@
 	<string>Ghostty SSH</string>
 	<key>objects</key>
 	<array>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>action</key>
+				<integer>0</integer>
+				<key>argument</key>
+				<integer>0</integer>
+				<key>focusedappvariable</key>
+				<false/>
+				<key>focusedappvariablename</key>
+				<string></string>
+				<key>leftcursor</key>
+				<false/>
+				<key>modsmode</key>
+				<integer>0</integer>
+				<key>relatedAppsMode</key>
+				<integer>0</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.trigger.hotkey</string>
+			<key>uid</key>
+			<string>A1B2C3D4-0000-4000-8000-000000000000</string>
+			<key>version</key>
+			<integer>2</integer>
+		</dict>
 		<dict>
 			<key>config</key>
 			<dict>
@@ -109,8 +147,9 @@
 	<string># Ghostty SSH (Alfred 6 Workflow)
 
 ## 使用方式
-1. 呼出 Alfred，输入 `ssh` 列出所有服务器，或直接输入 `ssh test` 筛选目标服务器。
-2. 按 **回车 (↩)**：自动打开 Ghostty 并输入密码登录到服务器。
+1. **关键词唤起**：呼出 Alfred，输入 `ssh` 列出所有服务器，或直接输入 `ssh test` 筛选目标服务器。
+2. **快捷键唤起**：在工作流画布中双击最左侧的 **Hotkey** 节点设置一个全局快捷键（如 `⌥ + S` 或 `⌃ + ⌥ + S`），之后随时按下快捷键即可直接弹出服务器列表。
+3. 按 **回车 (↩)**：自动打开 Ghostty 并输入密码登录到服务器。
    - **⌘ + ↩**：强制在 Ghostty 新窗口打开
    - **⌥ + ↩**：强制在 Ghostty 新标签页打开
 
@@ -131,17 +170,26 @@ security add-generic-password -a root -s ssh-test -w '你的密码'
 然后在服务器配置中把密码栏写成 `keychain:ssh-test` 即可，无需明文保存密码。</string>
 	<key>uidata</key>
 	<dict>
+		<key>A1B2C3D4-0000-4000-8000-000000000000</key>
+		<dict>
+			<key>note</key>
+			<string>双击设置全局快捷键，一键唤起 Ghostty SSH 列表</string>
+			<key>xpos</key>
+			<real>60</real>
+			<key>ypos</key>
+			<real>160</real>
+		</dict>
 		<key>A1B2C3D4-1111-4000-8000-000000000001</key>
 		<dict>
 			<key>xpos</key>
-			<real>120</real>
+			<real>300</real>
 			<key>ypos</key>
 			<real>160</real>
 		</dict>
 		<key>A1B2C3D4-2222-4000-8000-000000000002</key>
 		<dict>
 			<key>xpos</key>
-			<real>440</real>
+			<real>540</real>
 			<key>ypos</key>
 			<real>160</real>
 		</dict>
@@ -222,7 +270,7 @@ test | root@192.168.1.100:22 | your_password | 测试服务器</string>
 		<string>servers_config</string>
 	</array>
 	<key>version</key>
-	<string>1.0.0</string>
+	<string>1.1.0</string>
 	<key>webaddress</key>
 	<string></string>
 </dict>
