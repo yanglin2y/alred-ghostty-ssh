@@ -1,0 +1,6 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+*.cred
+prefs.plist
+workflow/prefs.plist

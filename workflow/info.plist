@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>bundleid</key>
+	<string>com.local.alfred.ghostty-ssh</string>
+	<key>category</key>
+	<string>Tools</string>
+	<key>connections</key>
+	<dict>
+		<key>A1B2C3D4-1111-4000-8000-000000000001</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>A1B2C3D4-2222-4000-8000-000000000002</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+	</dict>
+	<key>createdby</key>
+	<string>Antigravity</string>
+	<key>description</key>
+	<string>输入 ssh 关键词快速选择服务器，自动打开 Ghostty 并自动输入密码登录</string>
+	<key>disabled</key>
+	<false/>
+	<key>name</key>
+	<string>Ghostty SSH</string>
+	<key>objects</key>
+	<array>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>alfredfiltersresults</key>
+				<true/>
+				<key>alfredfiltersresultsmatchmode</key>
+				<integer>2</integer>
+				<key>argumenttreatemptyqueryasnil</key>
+				<true/>
+				<key>argumenttrimmode</key>
+				<integer>0</integer>
+				<key>argumenttype</key>
+				<integer>1</integer>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>keyword</key>
+				<string>{var:keyword}</string>
+				<key>queuedelaycustom</key>
+				<integer>1</integer>
+				<key>queuedelayimmediatelyinitially</key>
+				<true/>
+				<key>queuedelaymode</key>
+				<integer>0</integer>
+				<key>queuemode</key>
+				<integer>1</integer>
+				<key>runningsubtext</key>
+				<string>正在加载服务器列表...</string>
+				<key>script</key>
+				<string>/usr/bin/python3 ./list_servers.py</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>subtext</key>
+				<string>选择服务器并在 Ghostty 中自动登录</string>
+				<key>title</key>
+				<string>Ghostty SSH</string>
+				<key>type</key>
+				<integer>11</integer>
+				<key>withspace</key>
+				<true/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.scriptfilter</string>
+			<key>uid</key>
+			<string>A1B2C3D4-1111-4000-8000-000000000001</string>
+			<key>version</key>
+			<integer>3</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>concurrently</key>
+				<false/>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>script</key>
+				<string>/usr/bin/python3 ./connect.py "$1"</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>type</key>
+				<integer>11</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.script</string>
+			<key>uid</key>
+			<string>A1B2C3D4-2222-4000-8000-000000000002</string>
+			<key>version</key>
+			<integer>2</integer>
+		</dict>
+	</array>
+	<key>readme</key>
+	<string># Ghostty SSH (Alfred 6 Workflow)
+
+## 使用方式
+1. 呼出 Alfred，输入 `ssh` 列出所有服务器，或直接输入 `ssh test` 筛选目标服务器。
+2. 按 **回车 (↩)**：自动打开 Ghostty 并输入密码登录到服务器。
+   - **⌘ + ↩**：强制在 Ghostty 新窗口打开
+   - **⌥ + ↩**：强制在 Ghostty 新标签页打开
+
+## 配置服务器
+点击右上角 **Configure Workflow...**，在「服务器列表」中每行填写一台服务器：
+
+```
+# 别名 | 用户名@主机[:端口] | 密码(留空走密钥，或写 keychain:服务名) | 备注(可选)
+test | root@192.168.1.100:22 | your_password | 测试服务器
+prod | ubuntu@10.0.0.8:2222 | keychain:ssh-prod | 生产环境
+```
+
+### 使用 macOS 钥匙串保存密码（推荐，更安全）
+在终端执行一次：
+```bash
+security add-generic-password -a root -s ssh-test -w '你的密码'
+```
+然后在服务器配置中把密码栏写成 `keychain:ssh-test` 即可，无需明文保存密码。</string>
+	<key>uidata</key>
+	<dict>
+		<key>A1B2C3D4-1111-4000-8000-000000000001</key>
+		<dict>
+			<key>xpos</key>
+			<real>120</real>
+			<key>ypos</key>
+			<real>160</real>
+		</dict>
+		<key>A1B2C3D4-2222-4000-8000-000000000002</key>
+		<dict>
+			<key>xpos</key>
+			<real>440</real>
+			<key>ypos</key>
+			<real>160</real>
+		</dict>
+	</dict>
+	<key>userconfigurationconfig</key>
+	<array>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>ssh</string>
+				<key>placeholder</key>
+				<string>ssh</string>
+				<key>required</key>
+				<true/>
+				<key>trim</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>呼出服务器列表的触发关键词（默认 ssh）</string>
+			<key>label</key>
+			<string>触发关键词 (Keyword)</string>
+			<key>type</key>
+			<string>textfield</string>
+			<key>variable</key>
+			<string>keyword</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string>tab</string>
+				<key>pairs</key>
+				<array>
+					<array>
+						<string>优先新建标签页 (New Tab)</string>
+						<string>tab</string>
+					</array>
+					<array>
+						<string>总是新建窗口 (New Window)</string>
+						<string>window</string>
+					</array>
+				</array>
+			</dict>
+			<key>description</key>
+			<string>选择在 Ghostty 中打开 SSH 会话的默认方式</string>
+			<key>label</key>
+			<string>Ghostty 打开方式</string>
+			<key>type</key>
+			<string>popupbutton</string>
+			<key>variable</key>
+			<string>open_mode</string>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>default</key>
+				<string># 每行一台服务器，用 | 分隔（# 开头为注释）
+# 格式：别名 | 用户名@主机[:端口] | 密码(留空走SSH密钥，或写 keychain:服务名) | 备注(可选)
+test | root@192.168.1.100:22 | your_password | 测试服务器</string>
+				<key>required</key>
+				<true/>
+				<key>trim</key>
+				<true/>
+			</dict>
+			<key>description</key>
+			<string>配置你的 SSH 服务器列表。支持直接填写密码、留空使用 SSH 密钥，或填 keychain:服务名 从 macOS 钥匙串读取。</string>
+			<key>label</key>
+			<string>服务器列表</string>
+			<key>type</key>
+			<string>textarea</string>
+			<key>variable</key>
+			<string>servers_config</string>
+		</dict>
+	</array>
+	<key>variablesdontexport</key>
+	<array>
+		<string>servers_config</string>
+	</array>
+	<key>version</key>
+	<string>1.0.0</string>
+	<key>webaddress</key>
+	<string></string>
+</dict>
+</plist>

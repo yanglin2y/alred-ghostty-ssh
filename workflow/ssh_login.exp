@@ -1,0 +1,130 @@
+#!/usr/bin/expect -f
+# Auto-login SSH helper for Ghostty SSH Alfred Workflow.
+# Reads credentials from a one-time 0600 file and deletes it immediately.
+
+if {$argc < 1} {
+    puts stderr "Usage: ssh_login.exp <cred_file>"
+    exit 1
+}
+
+set cred_file [lindex $argv 0]
+if {![file exists $cred_file]} {
+    puts stderr "Error: credential file not found."
+    exit 1
+}
+
+set fh [open $cred_file r]
+fconfigure $fh -encoding utf-8
+gets $fh srv_name
+gets $fh ssh_user
+gets $fh ssh_host
+gets $fh ssh_port
+gets $fh extra_args
+gets $fh ssh_pass
+close $fh
+
+# Immediately delete temporary credential file
+catch {file delete -force $cred_file}
+
+# Set terminal tab/window title
+puts -nonewline "\033\]0;SSH: $srv_name\007"
+flush stdout
+
+# Build ssh command list safely
+set ssh_cmd [list /usr/bin/ssh]
+lappend ssh_cmd -o ServerAliveInterval=30
+lappend ssh_cmd -o ServerAliveCountMax=3
+
+if {$ssh_port ne "" && $ssh_port ne "22"} {
+    lappend ssh_cmd -p $ssh_port
+}
+
+if {$extra_args ne ""} {
+    foreach arg [split $extra_args] {
+        if {$arg ne ""} {
+            lappend ssh_cmd $arg
+        }
+    }
+}
+
+if {$ssh_user ne ""} {
+    lappend ssh_cmd "${ssh_user}@${ssh_host}"
+} else {
+    lappend ssh_cmd $ssh_host
+}
+
+set timeout 20
+set start_time [clock seconds]
+
+# Start SSH
+eval spawn -noecho $ssh_cmd
+
+# Propagate terminal window resize (SIGWINCH) to spawned PTY
+trap {
+    set rows [stty rows]
+    set cols [stty columns]
+    catch {stty rows $rows columns $cols < $spawn_out(slave,name)}
+} WINCH
+
+if {$ssh_pass ne ""} {
+    expect {
+        -re "(?i)are you sure you want to continue connecting" {
+            send -- "yes\r"
+            exp_continue
+        }
+        -re "(?i)(password|passphrase).*:" {
+            send -- "$ssh_pass\r"
+        }
+        -re "Last login:" {
+            # Already logged in (e.g. via SSH key)
+        }
+        timeout {
+            # Hand over to user so terminal never hangs
+        }
+        eof {
+            catch wait result
+            set exit_code [lindex $result 3]
+            if {$exit_code != 0} {
+                puts "\r\n\[SSH 连接失败，退出码: $exit_code，按回车键关闭窗口\]"
+                gets stdin
+            }
+            exit $exit_code
+        }
+    }
+} else {
+    # Key-based login: only auto-accept first-time host key prompt if it appears quickly
+    set timeout 5
+    expect {
+        -re "(?i)are you sure you want to continue connecting" {
+            send -- "yes\r"
+        }
+        -re "Last login:" {}
+        timeout {}
+        eof {
+            catch wait result
+            set exit_code [lindex $result 3]
+            if {$exit_code != 0} {
+                puts "\r\n\[SSH 连接失败，退出码: $exit_code，按回车键关闭窗口\]"
+                gets stdin
+            }
+            exit $exit_code
+        }
+    }
+}
+
+# Clear password from memory variable before handing over interactive session
+set ssh_pass ""
+
+interact
+
+catch wait result
+set exit_code [lindex $result 3]
+set elapsed [expr {[clock seconds] - $start_time}]
+
+# If connection terminated abnormally within a few seconds, pause so user can read the error
+if {$exit_code != 0 && $elapsed < 5} {
+    puts "\r\n\[SSH 连接异常退出 (退出码: $exit_code)，按回车键关闭\]"
+    gets stdin
+}
+
+exit $exit_code
